@@ -221,7 +221,7 @@ def main():
         # Display recommendations based on flexible categories
         if excellent_performers:
             print(f"\n🏆 Excellent Innovation Leaders (≥{excellent_threshold}) - {len(excellent_performers)} companies:")
-            for i, analysis in enumerate(excellent_performers[:5], 1):
+            for i, analysis in enumerate(excellent_performers[:10], 1):  # Show top 10 instead of 5
                 score_pct = (analysis.innovation_score.total_score / 14) * 100
                 relative_performance = ((analysis.innovation_score.total_score - avg_score) / avg_score * 100) if avg_score > 0 else 0
                 print(f"   {i}. {analysis.company_name} ({analysis.symbol})")

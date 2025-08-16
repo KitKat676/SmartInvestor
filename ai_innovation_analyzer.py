@@ -52,18 +52,19 @@ class InnovationScore:
 
 @dataclass
 class CompanyAnalysis:
-    """Data class to hold complete company analysis."""
+    """Complete analysis result for a company including quality metrics."""
     symbol: str
-    name: str
-    market_cap: str
+    company_name: str
     innovation_score: InnovationScore
     rd_percentage: float
     new_products_count: int
     patents_count: int
-    tech_mentions: List[str]
     innovation_summary: str
     competitive_differentiation: str
     analysis_date: str
+    data_quality_score: int = 0  # 0-8 scale
+    data_completeness: float = 0.0  # 0-1 scale
+    enhanced_extraction: bool = False
 
 class AIInnovationAnalyzer:
     """Main analyzer class for AI company innovation assessment."""
@@ -249,60 +250,144 @@ class AIInnovationAnalyzer:
     
     def extract_innovation_data(self, annual_report: str, ceo_transcript: str, 
                               company_name: str) -> Dict:
-        """Extract innovation data from documents using simple text analysis."""
+        """Extract innovation data from documents using enhanced text analysis."""
         logger.info(f"Extracting innovation data for {company_name}")
         
         try:
-            # Simple keyword-based extraction for now
+            import re
+            
+            # Combine and clean text
             combined_text = f"{annual_report} {ceo_transcript}".lower()
             
-            # Extract R&D information
+            # Enhanced R&D extraction with multiple patterns
             rd_percentage = 0.0
-            if "r&d" in combined_text or "research and development" in combined_text:
-                # Look for percentage patterns
-                import re
-                rd_matches = re.findall(r'r&d.*?(\d+(?:\.\d+)?)\s*%', combined_text)
-                if rd_matches:
-                    rd_percentage = float(rd_matches[0])
+            rd_patterns = [
+                r'r&d.*?(\d+(?:\.\d+)?)\s*%',
+                r'research and development.*?(\d+(?:\.\d+)?)\s*%',
+                r'(\d+(?:\.\d+)?)\s*%.*?r&d',
+                r'(\d+(?:\.\d+)?)\s*%.*?research and development',
+                r'r&d.*?\$(\d+(?:\.\d+)?)\s*billion.*?revenue.*?\$(\d+(?:\.\d+)?)\s*billion',
+                r'research.*?(\d+(?:\.\d+)?)\s*billion.*?revenue'
+            ]
             
-            # Count new product mentions using research terms
+            for pattern in rd_patterns:
+                matches = re.findall(pattern, combined_text)
+                if matches:
+                    try:
+                        if len(matches[0]) == 2:  # R&D amount and revenue amount
+                            rd_amount = float(matches[0][0])
+                            revenue = float(matches[0][1])
+                            if revenue > 0:
+                                rd_percentage = (rd_amount / revenue) * 100
+                        else:
+                            rd_percentage = float(matches[0])
+                        break
+                    except (ValueError, IndexError):
+                        continue
+            
+            # Enhanced new product detection
             new_products = 0
+            product_patterns = [
+                r'launch(?:ed|ing)?\s+(?:new\s+)?products?',
+                r'new\s+(?:product|service|offering|solution)s?',
+                r'introduc(?:ed|ing)\s+(?:new\s+)?(?:product|service)',
+                r'(?:product|service)\s+launch',
+                r'beta\s+(?:version|release|test)',
+                r'pilot\s+program',
+                r'next[\s-]generation\s+(?:product|service|platform)'
+            ]
+            
+            for pattern in product_patterns:
+                matches = re.findall(pattern, combined_text)
+                new_products += len(matches)
+            
+            # Weight by research terms
             for keyword in INNOVATION_KEYWORDS["research_terms"]:
-                new_products += combined_text.count(keyword.lower())
+                if keyword.lower() in combined_text:
+                    new_products += 1
             
-            # Count patent mentions
+            # Enhanced patent detection
             patents = 0
-            patents += combined_text.count("patent")
-            patents += combined_text.count("intellectual property")
-            patents += combined_text.count("ip portfolio")
+            patent_patterns = [
+                r'(\d+)\s+patents?\s+(?:filed|granted|pending)',
+                r'patents?\s+(?:filed|granted|pending).*?(\d+)',
+                r'intellectual\s+property.*?(\d+)',
+                r'patent\s+portfolio.*?(\d+)',
+                r'(\d+)\s+patent\s+applications?'
+            ]
             
-            # Count technology adoption mentions
+            for pattern in patent_patterns:
+                matches = re.findall(pattern, combined_text)
+                for match in matches:
+                    try:
+                        patents += int(match)
+                    except ValueError:
+                        continue
+            
+            # Fallback patent counting
+            if patents == 0:
+                patents += combined_text.count("patent")
+                patents += combined_text.count("intellectual property")
+                patents += combined_text.count("ip portfolio")
+            
+            # Enhanced technology adoption with weighted scoring
             tech_adoption = 0
-            for keyword in INNOVATION_KEYWORDS["ai_technologies"]:
-                tech_adoption += combined_text.count(keyword.lower())
-            for keyword in INNOVATION_KEYWORDS["emerging_technologies"]:
-                tech_adoption += combined_text.count(keyword.lower())
+            tech_score_weights = {
+                "ai_technologies": 2,  # AI technologies get higher weight
+                "emerging_technologies": 1
+            }
             
-            # Count CEO innovation statements
+            for category, keywords in INNOVATION_KEYWORDS.items():
+                if category in tech_score_weights:
+                    weight = tech_score_weights[category]
+                    for keyword in keywords:
+                        count = combined_text.count(keyword.lower())
+                        tech_adoption += count * weight
+            
+            # Enhanced CEO innovation statements detection
             ceo_statements = 0
+            vision_patterns = [
+                r'(?:ceo|chief executive).*?(?:innovation|future|transform|revolutionary)',
+                r'(?:innovation|future|transform).*?(?:strategy|vision|direction)',
+                r'(?:disrupt|pioneer|lead|breakthrough).*?(?:industry|market|technology)'
+            ]
+            
+            for pattern in vision_patterns:
+                matches = re.findall(pattern, combined_text)
+                ceo_statements += len(matches)
+            
+            # Add keyword-based detection
             for keyword in INNOVATION_KEYWORDS["innovation_indicators"]:
                 ceo_statements += combined_text.count(keyword.lower())
             
-            # Count partnerships
+            # Enhanced partnership detection
             partnerships = 0
-            partnerships += combined_text.count("partnership")
-            partnerships += combined_text.count("acquisition")
-            partnerships += combined_text.count("collaboration")
-            partnerships += combined_text.count("joint venture")
+            partnership_patterns = [
+                r'(?:partnership|alliance|collaboration)\s+with\s+(\w+)',
+                r'acquire(?:d|s|ing)\s+(\w+)',
+                r'joint\s+venture\s+with\s+(\w+)',
+                r'strategic\s+(?:partnership|alliance|investment)',
+                r'merger\s+(?:with|and)\s+(\w+)'
+            ]
+            
+            for pattern in partnership_patterns:
+                matches = re.findall(pattern, combined_text)
+                partnerships += len(matches)
+            
+            # Fallback partnership counting
+            partnership_keywords = ["partnership", "acquisition", "collaboration", "joint venture", "strategic alliance"]
+            for keyword in partnership_keywords:
+                partnerships += combined_text.count(keyword)
             
             combined_data = {
                 "rd_percentage": rd_percentage,
-                "new_products": min(new_products, 10),  # Cap at reasonable number
-                "patents": min(patents, 20),
-                "tech_adoption": min(tech_adoption, 5),
-                "ceo_statements": min(ceo_statements, 5),
-                "partnerships": min(partnerships, 5),
-                "extraction_success": True
+                "new_products": min(new_products, 15),  # Increased cap
+                "patents": min(patents, 30),  # Increased cap
+                "tech_adoption": min(tech_adoption // 2, 5),  # Normalize weighted scores
+                "ceo_statements": min(ceo_statements // 3, 5),  # Normalize for frequency
+                "partnerships": min(partnerships // 2, 5),  # Normalize for frequency
+                "extraction_success": True,
+                "enhanced_extraction": True  # Flag for enhanced processing
             }
             
             return combined_data
@@ -310,6 +395,70 @@ class AIInnovationAnalyzer:
         except Exception as e:
             logger.error(f"Error extracting data for {company_name}: {str(e)}")
             return {"extraction_success": False, "error": str(e)}
+            
+    def assess_data_quality(self, annual_report: str, ceo_transcript: str, 
+                           company_name: str) -> Dict:
+        """Assess the quality and completeness of extracted data."""
+        
+        quality_score = 0
+        quality_details = {}
+        
+        # Document length assessment
+        annual_length = len(annual_report)
+        transcript_length = len(ceo_transcript)
+        
+        if annual_length > 5000:
+            quality_score += 2
+            quality_details["annual_report"] = "Good length"
+        elif annual_length > 1000:
+            quality_score += 1
+            quality_details["annual_report"] = "Moderate length"
+        else:
+            quality_details["annual_report"] = "Short content"
+        
+        if transcript_length > 1000:
+            quality_score += 2
+            quality_details["transcript"] = "Good length"
+        elif transcript_length > 500:
+            quality_score += 1
+            quality_details["transcript"] = "Moderate length"
+        else:
+            quality_details["transcript"] = "Short content"
+        
+        # Content relevance assessment
+        combined_text = f"{annual_report} {ceo_transcript}".lower()
+        
+        # Check for financial terms
+        financial_terms = ["revenue", "income", "profit", "earnings", "billion", "million"]
+        financial_count = sum(1 for term in financial_terms if term in combined_text)
+        
+        if financial_count >= 4:
+            quality_score += 2
+            quality_details["financial_content"] = "Rich financial data"
+        elif financial_count >= 2:
+            quality_score += 1
+            quality_details["financial_content"] = "Some financial data"
+        else:
+            quality_details["financial_content"] = "Limited financial data"
+        
+        # Check for innovation content
+        innovation_terms = ["innovation", "technology", "research", "development", "AI", "artificial intelligence"]
+        innovation_count = sum(1 for term in innovation_terms if term in combined_text)
+        
+        if innovation_count >= 5:
+            quality_score += 2
+            quality_details["innovation_content"] = "Rich innovation data"
+        elif innovation_count >= 2:
+            quality_score += 1
+            quality_details["innovation_content"] = "Some innovation data"
+        else:
+            quality_details["innovation_content"] = "Limited innovation data"
+        
+        return {
+            "quality_score": quality_score,  # Max 8 points
+            "quality_details": quality_details,
+            "data_completeness": quality_score / 8.0  # Normalized to 0-1
+        }
     
     def calculate_innovation_score(self, extracted_data: Dict, 
                                  company_name: str) -> InnovationScore:
@@ -452,10 +601,14 @@ class AIInnovationAnalyzer:
         # Get documents
         annual_report, ceo_transcript = self.get_company_documents(symbol, company_name)
         
-        # Extract innovation data
+        # Extract innovation data with enhanced methods
         extracted_data = self.extract_innovation_data(
             annual_report, ceo_transcript, company_name
         )
+        
+        # Assess data quality
+        quality_assessment = self.assess_data_quality(annual_report, ceo_transcript, company_name)
+        extracted_data["data_quality"] = quality_assessment
         
         # Calculate innovation score
         innovation_score = self.calculate_innovation_score(extracted_data, company_name)
@@ -464,48 +617,27 @@ class AIInnovationAnalyzer:
         innovation_summary = self.generate_innovation_summary(extracted_data, company_name)
         competitive_diff = self.generate_competitive_differentiation(extracted_data, company_name)
         
-        # Extract specific metrics for reporting
-        rd_percentage = 0.0
-        new_products_count = 0
-        patents_count = 0
-        tech_mentions = []
+        # Extract specific metrics for reporting (enhanced)
+        rd_percentage = extracted_data.get("rd_percentage", 0.0)
+        new_products_count = extracted_data.get("new_products", 0)
+        patents_count = extracted_data.get("patents", 0)
         
-        if extracted_data.get("extraction_success"):
-            annual_data = extracted_data.get("annual_report_data", {})
-            
-            # R&D percentage
-            financial_metrics = annual_data.get("financial_metrics", {})
-            rd_percentage_str = financial_metrics.get("rd_percentage", "0%")
-            rd_percentage = float(rd_percentage_str.replace("%", ""))
-            
-            # New products count
-            innovation_indicators = annual_data.get("innovation_indicators", {})
-            new_products = innovation_indicators.get("new_products", [])
-            new_products_count = len(new_products)
-            
-            # Patents count
-            patent_activity = innovation_indicators.get("patent_activity", {})
-            patents_filed_str = patent_activity.get("patents_filed", "0")
-            patents_count = int(''.join(filter(str.isdigit, patents_filed_str)) or 0)
-            
-            # Technology mentions
-            tech_adoption = innovation_indicators.get("technology_adoption", [])
-            emerging_tech = innovation_indicators.get("emerging_tech_mentions", [])
-            tech_mentions = tech_adoption + emerging_tech
+        quality_metrics = extracted_data.get("data_quality", {})
         
-        # Create analysis object
+        # Create enhanced analysis object
         analysis = CompanyAnalysis(
             symbol=symbol,
-            name=company_name,
-            market_cap="N/A",  # Would fetch from API in production
+            company_name=company_name,
             innovation_score=innovation_score,
             rd_percentage=rd_percentage,
             new_products_count=new_products_count,
             patents_count=patents_count,
-            tech_mentions=tech_mentions,
             innovation_summary=innovation_summary,
             competitive_differentiation=competitive_diff,
-            analysis_date=datetime.now().strftime("%Y-%m-%d")
+            analysis_date=datetime.now().strftime("%Y-%m-%d"),
+            data_quality_score=quality_metrics.get("quality_score", 0),
+            data_completeness=quality_metrics.get("data_completeness", 0.0),
+            enhanced_extraction=extracted_data.get("enhanced_extraction", False)
         )
         
         return analysis
@@ -558,7 +690,7 @@ class AIInnovationAnalyzer:
                 writer.writerow({
                     'Rank': rank,
                     'Symbol': analysis.symbol,
-                    'Company_Name': analysis.name,
+                    'Company_Name': analysis.company_name,
                     'Total_Innovation_Score': analysis.innovation_score.total_score,
                     'RD_Investment_Score': analysis.innovation_score.rd_investment_score,
                     'New_Products_Score': analysis.innovation_score.new_products_score,
@@ -603,7 +735,7 @@ def main():
         print("=" * 60)
         
         for i, analysis in enumerate(analyses[:10], 1):
-            print(f"{i:2d}. {analysis.name} ({analysis.symbol})")
+            print(f"{i:2d}. {analysis.company_name} ({analysis.symbol})")
             print(f"    Innovation Score: {analysis.innovation_score.total_score}")
             print(f"    R&D Investment: {analysis.rd_percentage}%")
             print(f"    Key Innovation: {analysis.innovation_summary[:100]}...")
@@ -615,7 +747,7 @@ def main():
         # Display scoring breakdown for top company
         if analyses:
             top_company = analyses[0]
-            print(f"\n🥇 Top Performer: {top_company.name}")
+            print(f"\n🥇 Top Performer: {top_company.company_name}")
             print("Score Breakdown:")
             print(f"  R&D Investment: {top_company.innovation_score.rd_investment_score}/3")
             print(f"  New Products: {top_company.innovation_score.new_products_score}/2")

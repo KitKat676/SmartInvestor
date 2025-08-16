@@ -190,24 +190,36 @@ INNOVATION_KEYWORDS = {
         "artificial intelligence", "AI", "machine learning", "ML", "deep learning",
         "neural networks", "computer vision", "natural language processing", "NLP",
         "generative AI", "large language models", "LLM", "transformer models",
-        "reinforcement learning", "supervised learning", "unsupervised learning"
+        "reinforcement learning", "supervised learning", "unsupervised learning",
+        "foundation models", "multimodal AI", "AGI", "artificial general intelligence"
     ],
     "emerging_technologies": [
-        "quantum computing", "quantum algorithms", "quantum supremacy",
-        "blockchain", "distributed ledger", "cryptocurrency", "DeFi",
+        "quantum computing", "quantum algorithms", "quantum supremacy", "quantum advantage",
+        "blockchain", "distributed ledger", "cryptocurrency", "DeFi", "web3",
         "edge computing", "5G", "6G", "IoT", "Internet of Things",
-        "augmented reality", "AR", "virtual reality", "VR", "mixed reality",
-        "autonomous vehicles", "self-driving", "robotics", "automation"
+        "augmented reality", "AR", "virtual reality", "VR", "mixed reality", "metaverse",
+        "autonomous vehicles", "self-driving", "robotics", "automation", "digital twins"
     ],
     "innovation_indicators": [
         "breakthrough", "revolutionary", "cutting-edge", "next-generation",
         "pioneering", "innovative", "disruptive", "transformative",
-        "state-of-the-art", "advanced", "novel", "unprecedented"
+        "state-of-the-art", "advanced", "novel", "unprecedented", "groundbreaking",
+        "paradigm shift", "game-changing", "first-of-its-kind"
     ],
     "research_terms": [
         "research and development", "R&D", "innovation lab", "research center",
         "patent filing", "intellectual property", "IP portfolio",
-        "proof of concept", "prototype", "pilot program", "beta testing"
+        "proof of concept", "prototype", "pilot program", "beta testing",
+        "innovation hub", "skunkworks", "incubator", "accelerator"
+    ],
+    "product_development": [
+        "product launch", "new product", "product line", "service offering",
+        "platform development", "solution development", "feature release",
+        "product roadmap", "go-to-market", "commercial launch"
+    ],
+    "strategic_partnerships": [
+        "strategic partnership", "joint venture", "collaboration", "alliance",
+        "acquisition", "merger", "investment", "consortium", "ecosystem"
     ]
 }
 

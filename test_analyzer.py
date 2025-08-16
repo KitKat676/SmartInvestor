@@ -166,16 +166,17 @@ def test_csv_export():
         
         test_analysis = CompanyAnalysis(
             symbol="TEST",
-            name="Test Company",
-            market_cap="N/A",
+            company_name="Test Company",
             innovation_score=test_score,
             rd_percentage=12.5,
             new_products_count=5,
             patents_count=25,
-            tech_mentions=["AI", "machine learning"],
-            innovation_summary="Leading AI innovation company",
-            competitive_differentiation="Strong AI platform and partnerships",
-            analysis_date=datetime.now().strftime("%Y-%m-%d")
+            innovation_summary="Test innovation summary",
+            competitive_differentiation="Test competitive edge",
+            analysis_date="2025-08-15",
+            data_quality_score=6,
+            data_completeness=0.75,
+            enhanced_extraction=True
         )
         
         # Export test data

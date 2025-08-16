@@ -15,7 +15,10 @@ project_root = Path(__file__).parent
 sys.path.append(str(project_root))
 
 from ai_innovation_analyzer import AIInnovationAnalyzer
-from config.ai_innovation_config import AI_COMPANIES, MAX_INNOVATION_SCORE
+from config.ai_innovation_config import (
+    AI_COMPANIES, MAX_INNOVATION_SCORE, get_available_company_types,
+    get_companies_by_type, COMPANY_FILTER_CONFIG
+)
 
 def main():
     """Main function to run the AI Innovation Analyzer."""
@@ -30,8 +33,23 @@ def main():
                        help='Run in test mode with limited companies')
     parser.add_argument('--verbose', '-v', action='store_true',
                        help='Enable verbose logging')
+    parser.add_argument('--types', '-T', type=str, nargs='+', 
+                       choices=get_available_company_types(),
+                       help='Company types to analyze (e.g., --types "Small Cap" "Emerging")')
+    parser.add_argument('--list-types', action='store_true',
+                       help='List available company types and exit')
     
     args = parser.parse_args()
+    
+    # Handle list-types option
+    if args.list_types:
+        print("Available Company Types:")
+        print("=" * 40)
+        for i, comp_type in enumerate(get_available_company_types(), 1):
+            count = len([c for c in AI_COMPANIES if c.get("type") == comp_type])
+            print(f"{i}. {comp_type} ({count} companies)")
+        print(f"\nDefault types: {', '.join(COMPANY_FILTER_CONFIG['default_types'])}")
+        return 0
     
     print("🤖 AI Innovation Analyzer for SmartInvestor")
     print("=" * 70)
@@ -51,10 +69,20 @@ def main():
     print("  • Strategic partnerships/acquisitions: +1 point each (max 2)")
     print()
     
-    # Show companies to be analyzed
-    companies_to_analyze = AI_COMPANIES[:args.companies] if not args.test else AI_COMPANIES[:3]
-    
-    print(f"🏢 Companies to Analyze ({len(companies_to_analyze)}):")
+    # Determine companies to analyze based on types or traditional limit
+    if args.types:
+        companies_to_analyze = get_companies_by_type(args.types)
+        print(f"🎯 Company Types Selected: {', '.join(args.types)}")
+        print(f"🏢 Companies to Analyze ({len(companies_to_analyze)}):")
+    elif args.test:
+        # Use default types for test mode but limit to 3 companies
+        companies_to_analyze = get_companies_by_type()[:3]
+        print(f"🧪 Test Mode: Using default types, limited to {len(companies_to_analyze)} companies")
+        print(f"🏢 Companies to Analyze:")
+    else:
+        # Traditional behavior: use default types with company limit
+        companies_to_analyze = get_companies_by_type()[:args.companies]
+        print(f"🏢 Companies to Analyze ({len(companies_to_analyze)}, default types):")
     for i, company in enumerate(companies_to_analyze, 1):
         category = company.get('category', 'AI Technology')
         print(f"  {i:2d}. {company['name']} ({company['symbol']}) - {category}")
@@ -84,7 +112,11 @@ def main():
         print("⏳ This may take several minutes depending on the number of companies...")
         print()
         
-        analyses = analyzer.analyze_all_companies()
+        # Pass company types if specified, otherwise use default filtering
+        if args.types:
+            analyses = analyzer.analyze_all_companies(company_types=args.types)
+        else:
+            analyses = analyzer.analyze_all_companies()  # Uses default types
         
         if not analyses:
             print("❌ No companies were successfully analyzed")

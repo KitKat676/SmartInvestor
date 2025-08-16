@@ -642,26 +642,57 @@ class AIInnovationAnalyzer:
         
         return analysis
     
-    def analyze_all_companies(self) -> List[CompanyAnalysis]:
-        """Analyze all AI companies and return sorted results."""
+    def analyze_all_companies(self, company_types=None) -> List[CompanyAnalysis]:
+        """
+        Analyze AI companies and return sorted results.
         
-        logger.info(f"Starting analysis of {len(self.ai_companies)} AI companies")
+        Args:
+            company_types (list): Types of companies to analyze 
+                                 (e.g., ["Small Cap", "Emerging"]).
+                                 If None, uses default types from config.
+        
+        Returns:
+            List[CompanyAnalysis]: Sorted analysis results
+        """
+        # Import here to avoid circular imports
+        from config.ai_innovation_config import get_companies_by_type
+        
+        # Determine which companies to analyze
+        if company_types is not None:
+            companies_to_analyze = get_companies_by_type(company_types)
+            logger.info(f"Filtering companies by types: {', '.join(company_types)}")
+        else:
+            companies_to_analyze = get_companies_by_type()  # Uses default types
+            logger.info("Using default company types for analysis")
+        
+        logger.info(f"Starting analysis of {len(companies_to_analyze)} AI companies")
+        
+        # Print company types being analyzed
+        if company_types:
+            print(f"🎯 Analyzing company types: {', '.join(company_types)}")
         
         analyses = []
         
-        for company in self.ai_companies:
+        for i, company in enumerate(companies_to_analyze, 1):
             try:
+                print(f"\n[{i}/{len(companies_to_analyze)}] Analyzing {company['name']} ({company['symbol']}) - {company.get('type', 'Unknown Type')}...")
+                
                 analysis = self.analyze_company(company["symbol"], company["name"])
                 analyses.append(analysis)
-                logger.info(f"Completed analysis for {company['name']} - Score: {analysis.innovation_score.total_score}")
+                
+                score = analysis.innovation_score.total_score
+                print(f"✅ Analysis complete - Score: {score}/14 ({score/14*100:.1f}%)")
+                logger.info(f"Completed analysis for {company['name']} - Score: {score}")
             
             except Exception as e:
+                print(f"❌ Error analyzing {company['name']}: {str(e)}")
                 logger.error(f"Failed to analyze {company['name']}: {str(e)}")
                 continue
         
         # Sort by innovation score (highest first)
         analyses.sort(key=lambda x: x.innovation_score.total_score, reverse=True)
         
+        print(f"\n🎉 Analysis completed for {len(analyses)} companies!")
         logger.info(f"Analysis completed for {len(analyses)} companies")
         return analyses
     

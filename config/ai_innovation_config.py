@@ -3,42 +3,44 @@ AI Innovation Analyzer Configuration
 Scoring criteria, company lists, and system settings.
 """
 
-# Innovation Scoring Criteria
+# Innovation Scoring Criteria - Optimized for Growth-Stage Companies
 SCORING_CRITERIA = {
     "rd_investment": {
-        "high": {"threshold": 10.0, "points": 3},     # >10% of revenue
-        "medium": {"threshold": 5.0, "points": 2},    # 5-10% of revenue
-        "low": {"threshold": 0.0, "points": 1}        # >0% of revenue
+        "high": {"threshold": 15.0, "points": 3},     # >15% of revenue (higher for growth companies)
+        "medium": {"threshold": 8.0, "points": 2},    # 8-15% of revenue 
+        "low": {"threshold": 3.0, "points": 1}        # >3% of revenue
     },
     "new_products": {
-        "high": {"threshold": 5, "points": 2},        # 5+ new product mentions
-        "medium": {"threshold": 3, "points": 1},      # 3-4 new product mentions
-        "low": {"threshold": 0, "points": 0}          # <3 mentions
+        "high": {"threshold": 3, "points": 2},        # 3+ new product mentions (more realistic for smaller cos)
+        "medium": {"threshold": 2, "points": 1},      # 2 new product mentions
+        "low": {"threshold": 0, "points": 0}          # <2 mentions
     },
     "patents": {
-        "high": {"threshold": 10, "points": 2},       # >10 patent filings
-        "medium": {"threshold": 5, "points": 1},      # 5-10 patent filings
-        "low": {"threshold": 0, "points": 0}          # <5 filings
+        "high": {"threshold": 5, "points": 2},        # >5 patent filings (adjusted for small cap)
+        "medium": {"threshold": 2, "points": 1},      # 2-5 patent filings
+        "low": {"threshold": 0, "points": 0}          # <2 filings
     },
     "tech_adoption": {
-        "max_points": 3,                              # AI/blockchain mentions (+1 each, max 3)
+        "max_points": 3,                              # AI/emerging tech focus (+1 each, max 3)
         "keywords": [
             "artificial intelligence", "AI", "machine learning", "deep learning",
             "neural networks", "blockchain", "quantum computing", "edge computing",
             "computer vision", "natural language processing", "generative AI",
-            "large language models", "autonomous systems", "robotics"
+            "large language models", "autonomous systems", "robotics", "automation"
         ]
     },
     "strategic_vision": {
-        "max_points": 2,                              # CEO innovation statements (+1 each, max 2)
+        "max_points": 2,                              # Growth vision statements (+1 each, max 2)
         "keywords": [
-            "innovation", "future", "revolutionary", "breakthrough", "transform",
-            "disrupt", "next-generation", "cutting-edge", "pioneering", "advancing"
+            "innovation", "future", "disruptive", "breakthrough", "transform",
+            "scale", "growth", "expansion", "market opportunity", "pioneering", 
+            "next-generation", "cutting-edge", "game-changing"
         ]
     },
     "partnerships": {
-        "max_points": 2,                              # Innovation partnerships/acquisitions (+1 each, max 2)
-        "types": ["acquisition", "partnership", "collaboration", "joint venture"]
+        "max_points": 2,                              # Strategic partnerships crucial for growth (+1 each, max 2)
+        "types": ["acquisition", "partnership", "collaboration", "joint venture", 
+                 "strategic investment", "licensing", "integration"]
     }
 }
 
@@ -52,54 +54,54 @@ MAX_INNOVATION_SCORE = (
     SCORING_CRITERIA["partnerships"]["max_points"]
 )
 
-# AI-Related Companies (including recent IPOs and emerging companies)
+# AI-Related Companies (All Categories - Filterable by Type)
 AI_COMPANIES = [
     # Large Cap AI Leaders
-    {"symbol": "NVDA", "name": "NVIDIA Corporation", "category": "AI Hardware"},
-    {"symbol": "GOOGL", "name": "Alphabet Inc.", "category": "AI Platform"},
-    {"symbol": "MSFT", "name": "Microsoft Corporation", "category": "AI Platform"},
-    {"symbol": "AAPL", "name": "Apple Inc.", "category": "AI Consumer"},
-    {"symbol": "META", "name": "Meta Platforms Inc.", "category": "AI Platform"},
-    {"symbol": "TSLA", "name": "Tesla Inc.", "category": "AI Automotive"},
-    {"symbol": "AMD", "name": "Advanced Micro Devices", "category": "AI Hardware"},
-    {"symbol": "INTC", "name": "Intel Corporation", "category": "AI Hardware"},
-    {"symbol": "ORCL", "name": "Oracle Corporation", "category": "AI Enterprise"},
-    {"symbol": "CRM", "name": "Salesforce Inc.", "category": "AI Enterprise"},
-    {"symbol": "ADBE", "name": "Adobe Inc.", "category": "AI Creative"},
-    {"symbol": "NOW", "name": "ServiceNow Inc.", "category": "AI Enterprise"},
+    {"symbol": "NVDA", "name": "NVIDIA Corporation", "category": "AI Hardware", "type": "Large Cap"},
+    {"symbol": "GOOGL", "name": "Alphabet Inc.", "category": "AI Platform", "type": "Large Cap"},
+    {"symbol": "MSFT", "name": "Microsoft Corporation", "category": "AI Platform", "type": "Large Cap"},
+    {"symbol": "AAPL", "name": "Apple Inc.", "category": "AI Consumer", "type": "Large Cap"},
+    {"symbol": "META", "name": "Meta Platforms Inc.", "category": "AI Platform", "type": "Large Cap"},
+    {"symbol": "TSLA", "name": "Tesla Inc.", "category": "AI Automotive", "type": "Large Cap"},
+    {"symbol": "AMD", "name": "Advanced Micro Devices", "category": "AI Hardware", "type": "Large Cap"},
+    {"symbol": "INTC", "name": "Intel Corporation", "category": "AI Hardware", "type": "Large Cap"},
+    {"symbol": "ORCL", "name": "Oracle Corporation", "category": "AI Enterprise", "type": "Large Cap"},
+    {"symbol": "CRM", "name": "Salesforce Inc.", "category": "AI Enterprise", "type": "Large Cap"},
+    {"symbol": "ADBE", "name": "Adobe Inc.", "category": "AI Creative", "type": "Large Cap"},
+    {"symbol": "NOW", "name": "ServiceNow Inc.", "category": "AI Enterprise", "type": "Large Cap"},
     
     # Mid Cap AI Specialists
-    {"symbol": "PLTR", "name": "Palantir Technologies", "category": "AI Analytics"},
-    {"symbol": "SNOW", "name": "Snowflake Inc.", "category": "AI Data"},
-    {"symbol": "DDOG", "name": "Datadog Inc.", "category": "AI Monitoring"},
-    {"symbol": "MDB", "name": "MongoDB Inc.", "category": "AI Database"},
-    {"symbol": "ANET", "name": "Arista Networks", "category": "AI Networking"},
-    {"symbol": "KLAC", "name": "KLA Corporation", "category": "AI Semiconductor"},
-    {"symbol": "SMCI", "name": "Super Micro Computer", "category": "AI Infrastructure"},
+    {"symbol": "PLTR", "name": "Palantir Technologies", "category": "AI Analytics", "type": "Mid Cap"},
+    {"symbol": "SNOW", "name": "Snowflake Inc.", "category": "AI Data", "type": "Mid Cap"},
+    {"symbol": "DDOG", "name": "Datadog Inc.", "category": "AI Monitoring", "type": "Mid Cap"},
+    {"symbol": "MDB", "name": "MongoDB Inc.", "category": "AI Database", "type": "Mid Cap"},
+    {"symbol": "ANET", "name": "Arista Networks", "category": "AI Networking", "type": "Mid Cap"},
+    {"symbol": "KLAC", "name": "KLA Corporation", "category": "AI Semiconductor", "type": "Mid Cap"},
+    {"symbol": "SMCI", "name": "Super Micro Computer", "category": "AI Infrastructure", "type": "Mid Cap"},
     
     # Small Cap and Recent IPO AI Companies
-    {"symbol": "AI", "name": "C3.ai Inc.", "category": "AI Software"},
-    {"symbol": "PATH", "name": "UiPath Inc.", "category": "AI Automation"},
-    {"symbol": "UPST", "name": "Upstart Holdings", "category": "AI Fintech"},
-    {"symbol": "SOUN", "name": "SoundHound AI", "category": "AI Voice"},
-    {"symbol": "BBAI", "name": "BigBear.ai Holdings", "category": "AI Analytics"},
-    {"symbol": "ARM", "name": "Arm Holdings", "category": "AI Chips"},  # Recent IPO
-    {"symbol": "RGTI", "name": "Rigetti Computing", "category": "Quantum AI"},
-    {"symbol": "IONQ", "name": "IonQ Inc.", "category": "Quantum AI"},
-    {"symbol": "SPIR", "name": "Spire Global", "category": "AI Satellite"},
-    {"symbol": "RBLX", "name": "Roblox Corporation", "category": "AI Gaming"},
+    {"symbol": "AI", "name": "C3.ai Inc.", "category": "AI Software", "type": "Small Cap"},
+    {"symbol": "PATH", "name": "UiPath Inc.", "category": "AI Automation", "type": "Small Cap"},
+    {"symbol": "UPST", "name": "Upstart Holdings", "category": "AI Fintech", "type": "Small Cap"},
+    {"symbol": "SOUN", "name": "SoundHound AI", "category": "AI Voice", "type": "Small Cap"},
+    {"symbol": "BBAI", "name": "BigBear.ai Holdings", "category": "AI Analytics", "type": "Small Cap"},
+    {"symbol": "ARM", "name": "Arm Holdings", "category": "AI Chips", "type": "Recent IPO"},
+    {"symbol": "RGTI", "name": "Rigetti Computing", "category": "Quantum AI", "type": "Small Cap"},
+    {"symbol": "IONQ", "name": "IonQ Inc.", "category": "Quantum AI", "type": "Small Cap"},
+    {"symbol": "SPIR", "name": "Spire Global", "category": "AI Satellite", "type": "Small Cap"},
+    {"symbol": "RBLX", "name": "Roblox Corporation", "category": "AI Gaming", "type": "Recent IPO"},
     
     # Emerging AI Companies
-    {"symbol": "VEEV", "name": "Veeva Systems", "category": "AI Healthcare"},
-    {"symbol": "OKTA", "name": "Okta Inc.", "category": "AI Security"},
-    {"symbol": "ZS", "name": "Zscaler Inc.", "category": "AI Security"},
-    {"symbol": "CRWD", "name": "CrowdStrike Holdings", "category": "AI Security"},
-    {"symbol": "NET", "name": "Cloudflare Inc.", "category": "AI Edge"},
-    {"symbol": "TWLO", "name": "Twilio Inc.", "category": "AI Communications"},
-    {"symbol": "ZM", "name": "Zoom Video Communications", "category": "AI Communications"},
-    {"symbol": "DOCU", "name": "DocuSign Inc.", "category": "AI Documents"},
-    {"symbol": "SHOP", "name": "Shopify Inc.", "category": "AI Commerce"},
-    {"symbol": "SQ", "name": "Block Inc.", "category": "AI Fintech"},
+    {"symbol": "VEEV", "name": "Veeva Systems", "category": "AI Healthcare", "type": "Emerging"},
+    {"symbol": "OKTA", "name": "Okta Inc.", "category": "AI Security", "type": "Emerging"},
+    {"symbol": "ZS", "name": "Zscaler Inc.", "category": "AI Security", "type": "Emerging"},
+    {"symbol": "CRWD", "name": "CrowdStrike Holdings", "category": "AI Security", "type": "Emerging"},
+    {"symbol": "NET", "name": "Cloudflare Inc.", "category": "AI Edge", "type": "Emerging"},
+    {"symbol": "TWLO", "name": "Twilio Inc.", "category": "AI Communications", "type": "Emerging"},
+    {"symbol": "ZM", "name": "Zoom Video Communications", "category": "AI Communications", "type": "Emerging"},
+    {"symbol": "DOCU", "name": "DocuSign Inc.", "category": "AI Documents", "type": "Emerging"},
+    {"symbol": "SHOP", "name": "Shopify Inc.", "category": "AI Commerce", "type": "Emerging"},
+    {"symbol": "SQ", "name": "Block Inc.", "category": "AI Fintech", "type": "Emerging"},
 ]
 
 # Document Sources Configuration
@@ -184,6 +186,66 @@ ANALYSIS_CONFIG = {
     "cache_duration_days": 7
 }
 
+# Company Type Filtering Configuration
+COMPANY_FILTER_CONFIG = {
+    "available_types": [
+        "Large Cap",     # Established AI leaders (NVIDIA, Google, Microsoft)
+        "Mid Cap",       # Growing AI specialists (Palantir, Snowflake)
+        "Small Cap",     # Emerging AI innovators (C3.ai, UiPath, SoundHound)
+        "Recent IPO",    # Companies that went public recently (ARM Holdings, Roblox)
+        "Emerging"       # Fast-growing AI companies (CrowdStrike, Cloudflare)
+    ],
+    "default_types": ["Small Cap", "Recent IPO", "Emerging"],  # Default selection
+    "descriptions": {
+        "Large Cap": "Established AI leaders with market cap >$200B (NVIDIA, Google, Microsoft)",
+        "Mid Cap": "Growing AI specialists with market cap $10B-$200B (Palantir, Snowflake)",
+        "Small Cap": "Emerging AI innovators with market cap $2B-$10B (C3.ai, UiPath)",
+        "Recent IPO": "Companies that went public in the last 2-3 years (ARM Holdings, Roblox)",
+        "Emerging": "Fast-growing AI companies with strong innovation focus (CrowdStrike, Cloudflare)"
+    }
+}
+
+# Helper Functions
+def get_companies_by_type(company_types=None):
+    """
+    Filter companies by type(s).
+    
+    Args:
+        company_types (list): List of company types to include. 
+                             If None, uses default types from config.
+    
+    Returns:
+        list: Filtered list of companies
+    """
+    if company_types is None:
+        company_types = COMPANY_FILTER_CONFIG["default_types"]
+    
+    return [company for company in AI_COMPANIES 
+            if company.get("type") in company_types]
+
+def get_available_company_types():
+    """Get list of all available company types."""
+    return COMPANY_FILTER_CONFIG["available_types"]
+
+def get_company_type_description(company_type):
+    """Get description for a specific company type."""
+    return COMPANY_FILTER_CONFIG["descriptions"].get(company_type, "No description available")
+
+def print_company_filter_options():
+    """Print available filtering options for user selection."""
+    print("Available Company Types for Analysis:")
+    print("=" * 40)
+    for i, comp_type in enumerate(get_available_company_types(), 1):
+        description = get_company_type_description(comp_type)
+        count = len([c for c in AI_COMPANIES if c.get("type") == comp_type])
+        print(f"{i}. {comp_type} ({count} companies)")
+        print(f"   {description}")
+        print()
+    
+    default_types = COMPANY_FILTER_CONFIG["default_types"]
+    print(f"Default selection: {', '.join(default_types)}")
+    print(f"Total companies with default: {len(get_companies_by_type())}")
+
 # Innovation Keywords for Enhanced Detection
 INNOVATION_KEYWORDS = {
     "ai_technologies": [
@@ -246,6 +308,11 @@ __all__ = [
     'MODEL_CONFIG',
     'OUTPUT_CONFIG',
     'ANALYSIS_CONFIG',
+    'COMPANY_FILTER_CONFIG',
     'INNOVATION_KEYWORDS',
-    'COMPETITIVE_FACTORS'
+    'COMPETITIVE_FACTORS',
+    'get_companies_by_type',
+    'get_available_company_types',
+    'get_company_type_description',
+    'print_company_filter_options'
 ]

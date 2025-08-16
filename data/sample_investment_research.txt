@@ -1,0 +1,41 @@
+Investment Research Report: Tesla Inc. (TSLA)
+
+Date: August 15, 2025
+Analyst: Sarah Johnson, CFA
+Rating: BUY
+Target Price: $350
+Current Price: $242.50
+
+Executive Summary:
+Tesla continues to demonstrate strong execution in the electric vehicle market while expanding into new growth areas including energy storage and autonomous driving. We maintain our BUY rating with a 12-month target price of $350, representing 44% upside potential.
+
+Investment Highlights:
+• Market leadership in premium EVs with strong brand loyalty
+• Expanding manufacturing capacity with new gigafactories
+• Growing energy storage business with utility-scale deployments
+• Advancing autonomous driving capabilities
+• Strong cash generation and improving margins
+
+Financial Analysis:
+Revenue (TTM): $96.8 billion
+Gross Margin: 19.3%
+Operating Margin: 8.2%
+Free Cash Flow: $7.5 billion
+Cash and Equivalents: $16.4 billion
+Debt-to-Equity: 0.15
+
+Valuation Metrics:
+P/E Ratio: 45.2x
+EV/EBITDA: 28.5x
+Price/Sales: 6.8x
+PEG Ratio: 1.2
+
+Key Risks:
+- Increasing competition from traditional automakers
+- Regulatory changes affecting EV incentives
+- Supply chain constraints for battery materials
+- Execution risk on autonomous driving timeline
+- High valuation sensitivity to growth expectations
+
+Price Target Methodology:
+Our $350 target price is based on a DCF model assuming 25% revenue CAGR over the next 5 years, with terminal growth of 3%. We apply a 12% WACC reflecting the company's risk profile.

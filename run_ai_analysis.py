@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""
+Run AI Innovation Analyzer
+Execute the complete innovation analysis for AI companies.
+"""
+
+import os
+import sys
+import argparse
+from datetime import datetime
+from pathlib import Path
+
+# Add project root to path
+project_root = Path(__file__).parent
+sys.path.append(str(project_root))
+
+from ai_innovation_analyzer import AIInnovationAnalyzer
+from config.ai_innovation_config import AI_COMPANIES, MAX_INNOVATION_SCORE
+
+def main():
+    """Main function to run the AI Innovation Analyzer."""
+    
+    parser = argparse.ArgumentParser(description='AI Innovation Analyzer for Investment Decisions')
+    parser.add_argument('--companies', '-c', type=int, default=10, 
+                       help='Number of companies to analyze (default: 10)')
+    parser.add_argument('--output', '-o', type=str, 
+                       default=f"ai_innovation_rankings_{datetime.now().strftime('%Y%m%d')}.csv",
+                       help='Output CSV filename')
+    parser.add_argument('--test', '-t', action='store_true',
+                       help='Run in test mode with limited companies')
+    parser.add_argument('--verbose', '-v', action='store_true',
+                       help='Enable verbose logging')
+    
+    args = parser.parse_args()
+    
+    print("🤖 AI Innovation Analyzer for SmartInvestor")
+    print("=" * 70)
+    print(f"📊 Analyzing innovation criteria for AI companies")
+    print(f"📅 Analysis Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🎯 Maximum Innovation Score: {MAX_INNOVATION_SCORE} points")
+    print()
+    
+    # Display scoring criteria
+    print("📋 Innovation Scoring Criteria:")
+    print("  • R&D Investment >10% of revenue: +3 points")
+    print("  • R&D Investment 5-10% of revenue: +2 points")
+    print("  • 5+ new product mentions: +2 points")
+    print("  • 10+ patent filings: +2 points")
+    print("  • AI/emerging tech mentions: +1 point each (max 3)")
+    print("  • CEO innovation statements: +1 point each (max 2)")
+    print("  • Strategic partnerships/acquisitions: +1 point each (max 2)")
+    print()
+    
+    # Show companies to be analyzed
+    companies_to_analyze = AI_COMPANIES[:args.companies] if not args.test else AI_COMPANIES[:3]
+    
+    print(f"🏢 Companies to Analyze ({len(companies_to_analyze)}):")
+    for i, company in enumerate(companies_to_analyze, 1):
+        category = company.get('category', 'AI Technology')
+        print(f"  {i:2d}. {company['name']} ({company['symbol']}) - {category}")
+    print()
+    
+    # Check API key
+    if not os.getenv("GOOGLE_API_KEY"):
+        print("❌ Error: GOOGLE_API_KEY not found in environment variables")
+        print("💡 Please set your Google Gemini API key in the .env file")
+        print("   You can get an API key from: https://makersuite.google.com/app/apikey")
+        return 1
+    
+    try:
+        # Initialize analyzer
+        print("🚀 Initializing AI Innovation Analyzer...")
+        analyzer = AIInnovationAnalyzer()
+        
+        # Override company list if testing or limited analysis
+        if args.test or args.companies != len(AI_COMPANIES):
+            analyzer.ai_companies = companies_to_analyze
+        
+        print("✅ Analyzer initialized successfully")
+        print()
+        
+        # Run analysis
+        print("📊 Starting innovation analysis...")
+        print("⏳ This may take several minutes depending on the number of companies...")
+        print()
+        
+        analyses = analyzer.analyze_all_companies()
+        
+        if not analyses:
+            print("❌ No companies were successfully analyzed")
+            return 1
+        
+        # Export results
+        print("💾 Exporting results...")
+        csv_path = analyzer.export_to_csv(analyses, args.output)
+        
+        # Display summary results
+        print("\n🏆 Top 10 Most Innovative AI Companies:")
+        print("=" * 70)
+        print(f"{'Rank':>4} {'Symbol':>6} {'Company':30} {'Score':>5} {'R&D%':>6}")
+        print("-" * 70)
+        
+        for i, analysis in enumerate(analyses[:10], 1):
+            company_name = analysis.name[:28] + "..." if len(analysis.name) > 30 else analysis.name
+            print(f"{i:4d} {analysis.symbol:6} {company_name:30} {analysis.innovation_score.total_score:5d} {analysis.rd_percentage:5.1f}%")
+        
+        print()
+        
+        # Detailed breakdown for top 3
+        print("🥇 Top 3 Detailed Analysis:")
+        print("=" * 70)
+        
+        for i, analysis in enumerate(analyses[:3], 1):
+            icon = "🥇" if i == 1 else "🥈" if i == 2 else "🥉"
+            print(f"\n{icon} {i}. {analysis.name} ({analysis.symbol})")
+            print(f"   Total Innovation Score: {analysis.innovation_score.total_score}/{MAX_INNOVATION_SCORE}")
+            print(f"   Score Breakdown:")
+            print(f"     • R&D Investment: {analysis.innovation_score.rd_investment_score}/3 ({analysis.rd_percentage:.1f}% of revenue)")
+            print(f"     • New Products: {analysis.innovation_score.new_products_score}/2 ({analysis.new_products_count} products)")
+            print(f"     • Patents: {analysis.innovation_score.patents_score}/2 ({analysis.patents_count} filings)")
+            print(f"     • Tech Adoption: {analysis.innovation_score.tech_adoption_score}/3")
+            print(f"     • Strategic Vision: {analysis.innovation_score.strategic_vision_score}/2")
+            print(f"     • Partnerships: {analysis.innovation_score.partnerships_score}/2")
+            print(f"   Innovation Summary: {analysis.innovation_summary[:100]}...")
+            print(f"   Competitive Edge: {analysis.competitive_differentiation[:100]}...")
+        
+        # Analysis statistics
+        print(f"\n📈 Analysis Statistics:")
+        print("=" * 70)
+        print(f"  • Companies Successfully Analyzed: {len(analyses)}")
+        print(f"  • Average Innovation Score: {sum(a.innovation_score.total_score for a in analyses) / len(analyses):.1f}")
+        print(f"  • Highest Score: {analyses[0].innovation_score.total_score}")
+        print(f"  • Score Range: {analyses[-1].innovation_score.total_score} - {analyses[0].innovation_score.total_score}")
+        print(f"  • Companies with Score ≥10: {len([a for a in analyses if a.innovation_score.total_score >= 10])}")
+        print(f"  • Companies with R&D >10%: {len([a for a in analyses if a.rd_percentage > 10])}")
+        
+        print(f"\n📊 Results exported to: {csv_path}")
+        print("💡 Use this data to identify the most innovative AI companies for investment!")
+        
+        # Investment recommendations
+        print(f"\n💰 Investment Recommendations:")
+        print("=" * 70)
+        
+        high_performers = [a for a in analyses if a.innovation_score.total_score >= 10]
+        if high_performers:
+            print(f"🔥 High Innovation Potential ({len(high_performers)} companies):")
+            for analysis in high_performers[:5]:
+                print(f"   • {analysis.name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
+        
+        emerging_innovators = [a for a in analyses if 7 <= a.innovation_score.total_score < 10]
+        if emerging_innovators:
+            print(f"🚀 Emerging Innovators ({len(emerging_innovators)} companies):")
+            for analysis in emerging_innovators[:3]:
+                print(f"   • {analysis.name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
+        
+        print("\n🎉 Analysis completed successfully!")
+        return 0
+        
+    except KeyboardInterrupt:
+        print("\n⏹️  Analysis interrupted by user")
+        return 1
+    except Exception as e:
+        print(f"\n❌ Analysis failed: {str(e)}")
+        if args.verbose:
+            import traceback
+            traceback.print_exc()
+        return 1
+
+if __name__ == "__main__":
+    exit_code = main()
+    sys.exit(exit_code)

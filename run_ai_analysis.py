@@ -101,7 +101,7 @@ def main():
         print("-" * 70)
         
         for i, analysis in enumerate(analyses[:10], 1):
-            company_name = analysis.name[:28] + "..." if len(analysis.name) > 30 else analysis.name
+            company_name = analysis.company_name[:28] + "..." if len(analysis.company_name) > 30 else analysis.company_name
             print(f"{i:4d} {analysis.symbol:6} {company_name:30} {analysis.innovation_score.total_score:5d} {analysis.rd_percentage:5.1f}%")
         
         print()
@@ -112,7 +112,7 @@ def main():
         
         for i, analysis in enumerate(analyses[:3], 1):
             icon = "🥇" if i == 1 else "🥈" if i == 2 else "🥉"
-            print(f"\n{icon} {i}. {analysis.name} ({analysis.symbol})")
+            print(f"\n{icon} {i}. {analysis.company_name} ({analysis.symbol})")
             print(f"   Total Innovation Score: {analysis.innovation_score.total_score}/{MAX_INNOVATION_SCORE}")
             print(f"   Score Breakdown:")
             print(f"     • R&D Investment: {analysis.innovation_score.rd_investment_score}/3 ({analysis.rd_percentage:.1f}% of revenue)")
@@ -145,13 +145,13 @@ def main():
         if high_performers:
             print(f"🔥 High Innovation Potential ({len(high_performers)} companies):")
             for analysis in high_performers[:5]:
-                print(f"   • {analysis.name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
+                print(f"   • {analysis.company_name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
         
         emerging_innovators = [a for a in analyses if 7 <= a.innovation_score.total_score < 10]
         if emerging_innovators:
             print(f"🚀 Emerging Innovators ({len(emerging_innovators)} companies):")
             for analysis in emerging_innovators[:3]:
-                print(f"   • {analysis.name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
+                print(f"   • {analysis.company_name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}")
         
         print("\n🎉 Analysis completed successfully!")
         return 0

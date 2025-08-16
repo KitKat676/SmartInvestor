@@ -739,6 +739,66 @@ class AIInnovationAnalyzer:
         
         logger.info(f"Results exported to {output_path}")
         return output_path
+    
+    def export_to_json(self, analyses: List[CompanyAnalysis], 
+                      filename: str = "ai_innovation_data.json") -> str:
+        """Export analysis results to JSON file with detailed data."""
+        
+        output_path = os.path.join("output", filename)
+        
+        # Ensure output directory exists
+        os.makedirs("output", exist_ok=True)
+        
+        # Prepare data for JSON export
+        export_data = {
+            "analysis_metadata": {
+                "analysis_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "total_companies": len(analyses),
+                "max_possible_score": 14,
+                "average_score": sum(a.innovation_score.total_score for a in analyses) / len(analyses) if analyses else 0
+            },
+            "companies": []
+        }
+        
+        for rank, analysis in enumerate(analyses, 1):
+            company_data = {
+                "rank": rank,
+                "symbol": analysis.symbol,
+                "company_name": analysis.company_name,
+                "analysis_date": analysis.analysis_date,
+                "innovation_score": {
+                    "total_score": analysis.innovation_score.total_score,
+                    "max_possible": 14,
+                    "percentage": (analysis.innovation_score.total_score / 14) * 100,
+                    "breakdown": {
+                        "rd_investment": analysis.innovation_score.rd_investment_score,
+                        "new_products": analysis.innovation_score.new_products_score,
+                        "patents": analysis.innovation_score.patents_score,
+                        "tech_adoption": analysis.innovation_score.tech_adoption_score,
+                        "strategic_vision": analysis.innovation_score.strategic_vision_score,
+                        "partnerships": analysis.innovation_score.partnerships_score
+                    }
+                },
+                "metrics": {
+                    "rd_percentage": analysis.rd_percentage,
+                    "new_products_count": analysis.new_products_count,
+                    "patents_count": analysis.patents_count,
+                    "data_quality_score": analysis.data_quality_score,
+                    "data_completeness": analysis.data_completeness
+                },
+                "analysis": {
+                    "innovation_summary": analysis.innovation_summary,
+                    "competitive_differentiation": analysis.competitive_differentiation,
+                    "enhanced_extraction": analysis.enhanced_extraction
+                }
+            }
+            export_data["companies"].append(company_data)
+        
+        with open(output_path, 'w', encoding='utf-8') as jsonfile:
+            json.dump(export_data, jsonfile, indent=2, ensure_ascii=False)
+        
+        logger.info(f"JSON results exported to {output_path}")
+        return output_path
 
 def main():
     """Main function to run the AI Innovation Analyzer."""

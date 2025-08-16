@@ -169,60 +169,141 @@ def main():
         print(f"\n📊 Results exported to: {csv_path}")
         print("💡 Use this data to identify the most innovative AI companies for investment!")
         
-        # Investment recommendations
+        # Investment recommendations with flexible thresholds
         print(f"\n💰 Investment Recommendations:")
         print("=" * 70)
         
-        # Adjust thresholds based on actual score distribution
-        max_score = analyses[0].innovation_score.total_score if analyses else 0
-        avg_score = sum(a.innovation_score.total_score for a in analyses) / len(analyses) if analyses else 0
+        if not analyses:
+            print("❌ No analysis data available for recommendations")
+            return 0
         
-        # Dynamic thresholds based on score distribution
-        high_threshold = max(6, int(avg_score + 2))  # At least 6, or 2+ above average
-        emerging_threshold = max(3, int(avg_score))   # At least 3, or around average
+        # Calculate flexible thresholds based on statistical distribution
+        scores = [a.innovation_score.total_score for a in analyses]
+        max_score = max(scores)
+        min_score = min(scores)
+        avg_score = sum(scores) / len(scores)
         
-        print(f"📊 Score Analysis (Avg: {avg_score:.1f}, Max: {max_score}):")
+        # Calculate quartiles for more nuanced categorization
+        sorted_scores = sorted(scores, reverse=True)
+        q1_index = len(sorted_scores) // 4
+        q3_index = 3 * len(sorted_scores) // 4
         
-        high_performers = [a for a in analyses if a.innovation_score.total_score >= high_threshold]
-        if high_performers:
-            print(f"\n🔥 Top Innovation Performers (Score ≥{high_threshold}) - {len(high_performers)} companies:")
-            for analysis in high_performers[:5]:
-                score_pct = (analysis.innovation_score.total_score / 14) * 100
-                print(f"   • {analysis.company_name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}/14 ({score_pct:.1f}%)")
-                print(f"     Key Strengths: R&D: {analysis.innovation_score.rd_investment_score}/3, Tech: {analysis.innovation_score.tech_adoption_score}/3")
+        q1_score = sorted_scores[q1_index] if q1_index < len(sorted_scores) else max_score
+        q3_score = sorted_scores[q3_index] if q3_index < len(sorted_scores) else min_score
+        
+        # Flexible threshold calculation
+        if max_score >= 10:
+            # High-scoring environment - use stricter thresholds
+            excellent_threshold = max(10, int(avg_score + 3))
+            good_threshold = max(7, int(avg_score + 1))
+            watch_threshold = max(4, int(avg_score - 1))
+        elif max_score >= 7:
+            # Medium-scoring environment - moderate thresholds
+            excellent_threshold = max(7, int(avg_score + 2))
+            good_threshold = max(5, int(avg_score))
+            watch_threshold = max(3, int(avg_score - 2))
         else:
-            print(f"\n🔥 No companies reached the high threshold of {high_threshold} points")
+            # Low-scoring environment - use relative performance
+            excellent_threshold = max_score
+            good_threshold = max(3, int(avg_score + 0.5))
+            watch_threshold = max(2, int(avg_score - 1))
         
-        emerging_innovators = [a for a in analyses 
-                             if emerging_threshold <= a.innovation_score.total_score < high_threshold]
-        if emerging_innovators:
-            print(f"\n🚀 Solid Innovation Base (Score {emerging_threshold}-{high_threshold-1}) - {len(emerging_innovators)} companies:")
-            for analysis in emerging_innovators[:5]:
+        print(f"📊 Score Distribution Analysis:")
+        print(f"   Range: {min_score} - {max_score} | Average: {avg_score:.1f} | Companies: {len(analyses)}")
+        print(f"   Top Quartile (Q1): {q1_score} | Bottom Quartile (Q3): {q3_score}")
+        
+        # Categorize companies using flexible thresholds
+        excellent_performers = [a for a in analyses if a.innovation_score.total_score >= excellent_threshold]
+        good_performers = [a for a in analyses if good_threshold <= a.innovation_score.total_score < excellent_threshold]
+        watch_list = [a for a in analyses if watch_threshold <= a.innovation_score.total_score < good_threshold]
+        underperformers = [a for a in analyses if a.innovation_score.total_score < watch_threshold]
+        
+        # Display recommendations based on flexible categories
+        if excellent_performers:
+            print(f"\n🏆 Excellent Innovation Leaders (≥{excellent_threshold}) - {len(excellent_performers)} companies:")
+            for i, analysis in enumerate(excellent_performers[:5], 1):
                 score_pct = (analysis.innovation_score.total_score / 14) * 100
-                print(f"   • {analysis.company_name} ({analysis.symbol}) - Score: {analysis.innovation_score.total_score}/14 ({score_pct:.1f}%)")
+                relative_performance = ((analysis.innovation_score.total_score - avg_score) / avg_score * 100) if avg_score > 0 else 0
+                print(f"   {i}. {analysis.company_name} ({analysis.symbol})")
+                print(f"      Score: {analysis.innovation_score.total_score}/14 ({score_pct:.1f}%) | {relative_performance:+.0f}% vs avg")
+                print(f"      Strengths: R&D:{analysis.innovation_score.rd_investment_score}/3, Tech:{analysis.innovation_score.tech_adoption_score}/3, Patents:{analysis.innovation_score.patents_score}/2")
         
-        # Show all companies if none meet higher thresholds
-        if not high_performers and not emerging_innovators and analyses:
-            print(f"\n📋 All Analyzed Companies (Building Innovation Foundation):")
-            for i, analysis in enumerate(analyses[:8], 1):
+        if good_performers:
+            print(f"\n🚀 Strong Innovation Potential ({good_threshold}-{excellent_threshold-1}) - {len(good_performers)} companies:")
+            for i, analysis in enumerate(good_performers[:5], 1):
                 score_pct = (analysis.innovation_score.total_score / 14) * 100
                 print(f"   {i}. {analysis.company_name} ({analysis.symbol}) - {analysis.innovation_score.total_score}/14 ({score_pct:.1f}%)")
         
-        # Investment strategy guidance
-        print(f"\n💡 Investment Strategy Insights:")
-        if max_score >= 8:
-            print("   🎯 Focus on top performers with strong innovation metrics")
-        elif max_score >= 5:
-            print("   🔍 Consider diversified approach across multiple emerging innovators")
-        else:
-            print("   📈 Focus on companies with strongest tech adoption and R&D commitment")
-            print("   ⏰ These may be early-stage opportunities with higher growth potential")
+        if watch_list:
+            print(f"\n� Innovation Watch List ({watch_threshold}-{good_threshold-1}) - {len(watch_list)} companies:")
+            for i, analysis in enumerate(watch_list[:3], 1):
+                score_pct = (analysis.innovation_score.total_score / 14) * 100
+                print(f"   {i}. {analysis.company_name} ({analysis.symbol}) - {analysis.innovation_score.total_score}/14 ({score_pct:.1f}%)")
         
-        print(f"\n💼 Portfolio Recommendations:")
-        print("   📊 Diversify across 3-5 companies from different categories")
-        print("   🔬 Prioritize companies with strong R&D investment (>5% of revenue)")
-        print("   🚀 Consider recent IPOs and small-cap companies for growth potential")
-        print("   ⚖️  Balance innovation scores with fundamental financial metrics")
+        if underperformers:
+            print(f"\n⚠️  Limited Innovation Data (<{watch_threshold}) - {len(underperformers)} companies:")
+            print(f"   Consider fundamental analysis beyond innovation metrics")
+        
+        # Adaptive investment strategy based on score distribution
+        print(f"\n💡 Adaptive Investment Strategy:")
+        
+        if max_score >= 10:
+            print("   🎯 High Innovation Environment:")
+            print("      → Focus on top 2-3 excellent performers")
+            print("      → Diversify across different AI sectors within top tier")
+            print("      → Monitor for continued innovation leadership")
+        elif max_score >= 7:
+            print("   � Moderate Innovation Environment:")
+            print("      → Build portfolio from excellent + strong performers")
+            print("      → 60% in excellent, 40% in strong performers")
+            print("      → Monitor watch list for emerging opportunities")
+        else:
+            print("   🔍 Early-Stage/Emerging Innovation Environment:")
+            print("      → Focus on relative leaders (top 25-50% of analyzed companies)")
+            print("      → Higher risk/reward - consider smaller position sizes")
+            print("      → Emphasize companies with strong tech adoption scores")
+            print("      → Look for improving trends in R&D investment")
+        
+        # Portfolio construction recommendations
+        print(f"\n💼 Portfolio Construction (Based on {len(analyses)} companies analyzed):")
+        
+        if excellent_performers:
+            print(f"   🏆 Core Holdings (40-60%): Top {min(3, len(excellent_performers))} excellent performers")
+        if good_performers:
+            print(f"   🚀 Growth Holdings (25-35%): Select {min(2, len(good_performers))} from strong performers")
+        if watch_list and len(watch_list) >= 2:
+            print(f"   👀 Speculative Holdings (10-15%): 1-2 watch list companies with specific catalysts")
+        
+        # Risk-adjusted recommendations
+        total_strong = len(excellent_performers) + len(good_performers)
+        if total_strong >= 5:
+            print(f"   ✅ Good diversification opportunity with {total_strong} quality options")
+        elif total_strong >= 3:
+            print(f"   ⚖️  Moderate diversification with {total_strong} quality options - consider broader analysis")
+        else:
+            print(f"   ⚠️  Limited quality options ({total_strong}) - consider expanding company universe")
+        
+        # Market context and timing
+        print(f"\n⏰ Market Context Considerations:")
+        if avg_score < 5:
+            print("   📊 Scores suggest early innovation cycle or limited data availability")
+            print("   💡 Focus on companies showing improving innovation trends")
+            print("   🔬 Prioritize those with measurable R&D increases or new product launches")
+        else:
+            print("   📊 Innovation metrics show mature development in analyzed companies")
+            print("   � Compare scores against historical performance and sector peers")
+        
+        print(f"\n📋 Key Investment Criteria Priority (based on current environment):")
+        if max_score <= 5:
+            print("   1. Tech Adoption Score (most reliable indicator)")
+            print("   2. R&D Investment Trajectory (growth over time)")
+            print("   3. New Product Pipeline Visibility")
+            print("   4. Strategic Partnerships and Acquisitions")
+        else:
+            print("   1. Total Innovation Score Ranking")
+            print("   2. R&D Investment Percentage")
+            print("   3. Patent Portfolio Strength")
+            print("   4. Market Position and Competitive Moats")
         
         print("\n🎉 Analysis completed successfully!")
         return 0

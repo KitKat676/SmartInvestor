@@ -3,6 +3,10 @@ AI Innovation Analyzer Configuration
 Scoring criteria, company lists, and system settings.
 """
 
+import json
+import os
+from pathlib import Path
+
 # Innovation Scoring Criteria - Optimized for Growth-Stage Companies
 SCORING_CRITERIA = {
     "rd_investment": {
@@ -54,55 +58,62 @@ MAX_INNOVATION_SCORE = (
     SCORING_CRITERIA["partnerships"]["max_points"]
 )
 
-# AI-Related Companies (All Categories - Filterable by Type)
-AI_COMPANIES = [
-    # Large Cap AI Leaders
-    {"symbol": "NVDA", "name": "NVIDIA Corporation", "category": "AI Hardware", "type": "Large Cap"},
-    {"symbol": "GOOGL", "name": "Alphabet Inc.", "category": "AI Platform", "type": "Large Cap"},
-    {"symbol": "MSFT", "name": "Microsoft Corporation", "category": "AI Platform", "type": "Large Cap"},
-    {"symbol": "AAPL", "name": "Apple Inc.", "category": "AI Consumer", "type": "Large Cap"},
-    {"symbol": "META", "name": "Meta Platforms Inc.", "category": "AI Platform", "type": "Large Cap"},
-    {"symbol": "TSLA", "name": "Tesla Inc.", "category": "AI Automotive", "type": "Large Cap"},
-    {"symbol": "AMD", "name": "Advanced Micro Devices", "category": "AI Hardware", "type": "Large Cap"},
-    {"symbol": "INTC", "name": "Intel Corporation", "category": "AI Hardware", "type": "Large Cap"},
-    {"symbol": "ORCL", "name": "Oracle Corporation", "category": "AI Enterprise", "type": "Large Cap"},
-    {"symbol": "CRM", "name": "Salesforce Inc.", "category": "AI Enterprise", "type": "Large Cap"},
-    {"symbol": "ADBE", "name": "Adobe Inc.", "category": "AI Creative", "type": "Large Cap"},
-    {"symbol": "NOW", "name": "ServiceNow Inc.", "category": "AI Enterprise", "type": "Large Cap"},
+# AI-Related Companies - Loaded from JSON file
+def load_companies_from_json(json_file_path="company_list.json"):
+    """
+    Load AI companies from JSON file.
     
-    # Mid Cap AI Specialists
-    {"symbol": "PLTR", "name": "Palantir Technologies", "category": "AI Analytics", "type": "Mid Cap"},
-    {"symbol": "SNOW", "name": "Snowflake Inc.", "category": "AI Data", "type": "Mid Cap"},
-    {"symbol": "DDOG", "name": "Datadog Inc.", "category": "AI Monitoring", "type": "Mid Cap"},
-    {"symbol": "MDB", "name": "MongoDB Inc.", "category": "AI Database", "type": "Mid Cap"},
-    {"symbol": "ANET", "name": "Arista Networks", "category": "AI Networking", "type": "Mid Cap"},
-    {"symbol": "KLAC", "name": "KLA Corporation", "category": "AI Semiconductor", "type": "Mid Cap"},
-    {"symbol": "SMCI", "name": "Super Micro Computer", "category": "AI Infrastructure", "type": "Mid Cap"},
+    Args:
+        json_file_path (str): Path to the JSON file containing company data
     
-    # Small Cap and Recent IPO AI Companies
-    {"symbol": "AI", "name": "C3.ai Inc.", "category": "AI Software", "type": "Small Cap"},
-    {"symbol": "PATH", "name": "UiPath Inc.", "category": "AI Automation", "type": "Small Cap"},
-    {"symbol": "UPST", "name": "Upstart Holdings", "category": "AI Fintech", "type": "Small Cap"},
-    {"symbol": "SOUN", "name": "SoundHound AI", "category": "AI Voice", "type": "Small Cap"},
-    {"symbol": "BBAI", "name": "BigBear.ai Holdings", "category": "AI Analytics", "type": "Small Cap"},
-    {"symbol": "ARM", "name": "Arm Holdings", "category": "AI Chips", "type": "Recent IPO"},
-    {"symbol": "RGTI", "name": "Rigetti Computing", "category": "Quantum AI", "type": "Small Cap"},
-    {"symbol": "IONQ", "name": "IonQ Inc.", "category": "Quantum AI", "type": "Small Cap"},
-    {"symbol": "SPIR", "name": "Spire Global", "category": "AI Satellite", "type": "Small Cap"},
-    {"symbol": "RBLX", "name": "Roblox Corporation", "category": "AI Gaming", "type": "Recent IPO"},
+    Returns:
+        list: List of company dictionaries
+    """
+    # Get the project root directory (parent of config directory)
+    config_dir = Path(__file__).parent
+    project_root = config_dir.parent
+    full_path = project_root / json_file_path
     
-    # Emerging AI Companies
-    {"symbol": "VEEV", "name": "Veeva Systems", "category": "AI Healthcare", "type": "Emerging"},
-    {"symbol": "OKTA", "name": "Okta Inc.", "category": "AI Security", "type": "Emerging"},
-    {"symbol": "ZS", "name": "Zscaler Inc.", "category": "AI Security", "type": "Emerging"},
-    {"symbol": "CRWD", "name": "CrowdStrike Holdings", "category": "AI Security", "type": "Emerging"},
-    {"symbol": "NET", "name": "Cloudflare Inc.", "category": "AI Edge", "type": "Emerging"},
-    {"symbol": "TWLO", "name": "Twilio Inc.", "category": "AI Communications", "type": "Emerging"},
-    {"symbol": "ZM", "name": "Zoom Video Communications", "category": "AI Communications", "type": "Emerging"},
-    {"symbol": "DOCU", "name": "DocuSign Inc.", "category": "AI Documents", "type": "Emerging"},
-    {"symbol": "SHOP", "name": "Shopify Inc.", "category": "AI Commerce", "type": "Emerging"},
-    {"symbol": "SQ", "name": "Block Inc.", "category": "AI Fintech", "type": "Emerging"},
-]
+    try:
+        with open(full_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            companies = data.get('ai_companies', [])
+            print(f"📊 Loaded {len(companies)} companies from {json_file_path}")
+            return companies
+    except FileNotFoundError:
+        print(f"❌ Error: Could not find company list file at {full_path}")
+        print("   Please ensure company_list.json exists in the project root directory.")
+        return []
+    except json.JSONDecodeError as e:
+        print(f"❌ Error: Invalid JSON format in {json_file_path}: {str(e)}")
+        return []
+    except Exception as e:
+        print(f"❌ Error loading companies from {json_file_path}: {str(e)}")
+        return []
+
+def get_company_metadata(json_file_path="company_list.json"):
+    """
+    Get metadata about the company list.
+    
+    Args:
+        json_file_path (str): Path to the JSON file containing company data
+    
+    Returns:
+        dict: Metadata dictionary
+    """
+    config_dir = Path(__file__).parent
+    project_root = config_dir.parent
+    full_path = project_root / json_file_path
+    
+    try:
+        with open(full_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            return data.get('metadata', {})
+    except Exception:
+        return {}
+
+# Load companies from JSON file
+AI_COMPANIES = load_companies_from_json()
 
 # Document Sources Configuration
 DOCUMENT_SOURCES = {
@@ -314,5 +325,7 @@ __all__ = [
     'get_companies_by_type',
     'get_available_company_types',
     'get_company_type_description',
-    'print_company_filter_options'
+    'print_company_filter_options',
+    'load_companies_from_json',
+    'get_company_metadata'
 ]

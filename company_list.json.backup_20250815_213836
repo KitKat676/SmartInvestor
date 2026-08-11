@@ -1,0 +1,256 @@
+{
+  "ai_companies": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "category": "AI Hardware",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc.",
+      "category": "AI Platform",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft Corporation",
+      "category": "AI Platform",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "category": "AI Consumer",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "META",
+      "name": "Meta Platforms Inc.",
+      "category": "AI Platform",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla Inc.",
+      "category": "AI Automotive",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "AMD",
+      "name": "Advanced Micro Devices",
+      "category": "AI Hardware",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "INTC",
+      "name": "Intel Corporation",
+      "category": "AI Hardware",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "ORCL",
+      "name": "Oracle Corporation",
+      "category": "AI Enterprise",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "CRM",
+      "name": "Salesforce Inc.",
+      "category": "AI Enterprise",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "ADBE",
+      "name": "Adobe Inc.",
+      "category": "AI Creative",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "NOW",
+      "name": "ServiceNow Inc.",
+      "category": "AI Enterprise",
+      "type": "Large Cap"
+    },
+    {
+      "symbol": "PLTR",
+      "name": "Palantir Technologies",
+      "category": "AI Analytics",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "SNOW",
+      "name": "Snowflake Inc.",
+      "category": "AI Data",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "DDOG",
+      "name": "Datadog Inc.",
+      "category": "AI Monitoring",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "MDB",
+      "name": "MongoDB Inc.",
+      "category": "AI Database",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "ANET",
+      "name": "Arista Networks",
+      "category": "AI Networking",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "KLAC",
+      "name": "KLA Corporation",
+      "category": "AI Semiconductor",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "SMCI",
+      "name": "Super Micro Computer",
+      "category": "AI Infrastructure",
+      "type": "Mid Cap"
+    },
+    {
+      "symbol": "AI",
+      "name": "C3.ai Inc.",
+      "category": "AI Software",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "PATH",
+      "name": "UiPath Inc.",
+      "category": "AI Automation",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "UPST",
+      "name": "Upstart Holdings",
+      "category": "AI Fintech",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "SOUN",
+      "name": "SoundHound AI",
+      "category": "AI Voice",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "BBAI",
+      "name": "BigBear.ai Holdings",
+      "category": "AI Analytics",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "ARM",
+      "name": "Arm Holdings",
+      "category": "AI Chips",
+      "type": "Recent IPO"
+    },
+    {
+      "symbol": "RGTI",
+      "name": "Rigetti Computing",
+      "category": "Quantum AI",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "IONQ",
+      "name": "IonQ Inc.",
+      "category": "Quantum AI",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "SPIR",
+      "name": "Spire Global",
+      "category": "AI Satellite",
+      "type": "Small Cap"
+    },
+    {
+      "symbol": "RBLX",
+      "name": "Roblox Corporation",
+      "category": "AI Gaming",
+      "type": "Recent IPO"
+    },
+    {
+      "symbol": "VEEV",
+      "name": "Veeva Systems",
+      "category": "AI Healthcare",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "OKTA",
+      "name": "Okta Inc.",
+      "category": "AI Security",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "ZS",
+      "name": "Zscaler Inc.",
+      "category": "AI Security",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "CRWD",
+      "name": "CrowdStrike Holdings",
+      "category": "AI Security",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "NET",
+      "name": "Cloudflare Inc.",
+      "category": "AI Edge",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "TWLO",
+      "name": "Twilio Inc.",
+      "category": "AI Communications",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "ZM",
+      "name": "Zoom Video Communications",
+      "category": "AI Communications",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "DOCU",
+      "name": "DocuSign Inc.",
+      "category": "AI Documents",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "SHOP",
+      "name": "Shopify Inc.",
+      "category": "AI Commerce",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "SQ",
+      "name": "Block Inc.",
+      "category": "AI Fintech",
+      "type": "Emerging"
+    },
+    {
+      "symbol": "DEMO",
+      "name": "Demo AI Company",
+      "category": "AI Demo",
+      "type": "Emerging"
+    }
+  ],
+  "metadata": {
+    "last_updated": "2025-08-15",
+    "total_companies": 40,
+    "description": "AI-Related Companies categorized by market cap and growth stage",
+    "categories": {
+      "Large Cap": "Established AI leaders with market cap >$200B",
+      "Mid Cap": "Growing AI specialists with market cap $10B-$200B",
+      "Small Cap": "Emerging AI innovators with market cap $2B-$10B",
+      "Recent IPO": "Companies that went public in the last 2-3 years",
+      "Emerging": "Fast-growing AI companies with strong innovation focus"
+    }
+  }
+}
